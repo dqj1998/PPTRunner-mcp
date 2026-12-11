@@ -1,0 +1,577 @@
+openapi: 3.1.0
+info:
+  title: PPTRunner Local API
+  version: "1"
+  summary: Loopback-only contract between the open-source MCP bridge and the PPTRunner desktop app.
+  description: |
+    This contract is consumed by `@pptrunner/mcp` (stdio MCP server) and implemented by
+    `crates/localapi` inside the closed-source PPTRunner desktop app (decision record: ADR-0016
+    and ADR-0017 in the app repository).
+
+    Transport rules that OpenAPI cannot express:
+
+    - Bind `127.0.0.1` only, on a random port. The port and token are written to `session.json`
+      (see `session.schema.json`); the bridge discovers it before every call.
+    - Any request carrying an `Origin` header is rejected with `403 E1107`, even when the bearer
+      token is valid. Browser pages must never reach this API.
+    - `Host` must be `127.0.0.1:<port>` or `localhost:<port>`.
+    - Request bodies are capped at 128 KB. `.pptx` bytes never travel in the body: on sandboxed
+      macOS builds the bridge copies them to the container `inbox`, and the engine reads them there.
+    - The engine never receives a user output path. Rendered artifacts are written to its own
+      `outbox`; only the bridge knows the final destination (ADR-0017).
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+servers:
+  - url: http://127.0.0.1:{port}
+    description: Random loopback port from session.json.
+    variables:
+      port:
+        default: "54321"
+tags:
+  - name: Health
+    description: Liveness, API version and engine capabilities.
+  - name: Voices
+    description: Installed Kokoro voices with derived language and gender metadata.
+  - name: Extract
+    description: Read deck geometry and speaker notes without rendering.
+  - name: Render
+    description: Queue, observe and cancel MP4 renders.
+  - name: Jobs
+    description: Debug/UI job list. The bridge does not use it.
+security:
+  - bearerAuth: []
+paths:
+  /v1/health:
+    get:
+      operationId: getHealth
+      tags: [Health]
+      summary: Report API version and engine capabilities.
+      description: |
+        Called before every session lock. `api` is the only blocking gate: a missing or lower
+        value means the desktop app is too old. `version` is informational only.
+      responses:
+        "200":
+          description: Engine is alive.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/voices:
+    get:
+      operationId: listVoices
+      tags: [Voices]
+      summary: List installed voices, optionally filtered by deck language.
+      parameters:
+        - name: language
+          in: query
+          required: false
+          description: Deck language domain. Regional tags such as `zh-CN` are rejected.
+          schema:
+            $ref: "#/components/schemas/Language"
+      responses:
+        "200":
+          description: Matching voices; an empty array is a valid answer, not a 404.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/ppt/extract:
+    post:
+      operationId: extractDeck
+      tags: [Extract]
+      summary: Extract slide titles, visible text and speaker notes.
+      description: |
+        `notes_source` is derived only from whether `notes` is non-empty. The parser cannot
+        distinguish "no notes part" from "empty notes part", and this contract does not promise to.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExtractRequest"
+      responses:
+        "200":
+          description: Deck geometry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtractResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+  /v1/render:
+    post:
+      operationId: renderDeck
+      tags: [Render]
+      summary: Render a deck to MP4, optionally waiting inside the call.
+      description: |
+        Returns `200` with `status: completed` when the job finishes inside `wait_ms`, otherwise
+        `202` with the real current status (`queued` or `running`). It never reports `queued` for a
+        job that already holds the worker. The engine has a single worker and a queue of eight;
+        the queue is shared by free and Pro licenses.
+
+        `client_request_id` is idempotent for 24 hours (in-process). A retry with the same id
+        returns the same job and never starts a second render.
+
+        A job cancelled while this call is waiting returns `200` with `status: cancelled` and no
+        artifact.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenderRequest"
+      responses:
+        "200":
+          description: Job reached a terminal state (`completed`, `failed` or `cancelled`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenderJob"
+        "202":
+          description: Job is queued or running; poll the status endpoint.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenderJob"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/QueueFull"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Starting"
+  /v1/render/{job_id}:
+    get:
+      operationId: getRenderStatus
+      tags: [Render]
+      summary: Read the current state of one render job.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Job state. Terminal fields are populated only on `completed`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenderJob"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/JobNotFound"
+  /v1/render/{job_id}/cancel:
+    post:
+      operationId: cancelRender
+      tags: [Render]
+      summary: Cancel a queued or running job.
+      description: |
+        `queued` jobs leave the queue immediately and later jobs move up. `running` jobs set a
+        cancellation flag; the worker stops at the next page or stage boundary and deletes the
+        partial MP4. Cancelling a terminal job is idempotent and returns its current status.
+        There is no fifth MCP tool: the bridge calls this from the MCP `notifications/cancelled`
+        flow.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Cancelled, or already terminal (idempotent).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/JobNotFound"
+  /v1/jobs:
+    get:
+      operationId: listJobs
+      tags: [Jobs]
+      summary: List up to 20 recent jobs, newest first.
+      description: Debug and desktop-UI use only. The MCP bridge polls the status endpoint instead.
+      responses:
+        "200":
+          description: Recent job summaries.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: 64 lowercase hex characters (32 random bytes) from session.json.
+  parameters:
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      description: Opaque job identifier returned by `/v1/render`.
+      schema:
+        type: string
+        minLength: 1
+  responses:
+    BadRequest:
+      description: Invalid parameters. The body carries `E1001`, `E1002`, `E1003` or `E1008`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Unauthorized:
+      description: Missing or wrong bearer token (`E1101`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Forbidden:
+      description: Request carried an `Origin` header (`E1107`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    JobNotFound:
+      description: Unknown job, including a cancel for an unknown id (`E1102`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    PayloadTooLarge:
+      description: Referenced file exceeds 200 MB (`E1105`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    QueueFull:
+      description: Queue already holds eight jobs (`E1103`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    InternalError:
+      description: Render failed (`E5001`) or a model/voice pack is missing (`E5002`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Starting:
+      description: Engine is still starting (`E1106`); keep polling within the budget.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+  schemas:
+    Language:
+      type: string
+      enum: [ja, zh, en]
+      description: Deck-language domain shared by `/v1/voices`, extract and render.
+    JobStatus:
+      type: string
+      enum: [queued, running, completed, failed, cancelled]
+      description: Five states. `cancelled` is reachable only through the cancel endpoint.
+    ErrorCode:
+      type: string
+      enum:
+        - E1001
+        - E1002
+        - E1003
+        - E1008
+        - E1101
+        - E1102
+        - E1103
+        - E1105
+        - E1106
+        - E1107
+        - E5001
+        - E5002
+      description: Stable machine codes. `E1104` was retired; do not reuse it.
+    ErrorDetail:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          $ref: "#/components/schemas/ErrorCode"
+        message:
+          type: string
+          description: English summary safe to show to the agent. Never contains the narration.
+        hint:
+          type: string
+          description: Optional actionable next step for the user.
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorDetail"
+    Health:
+      type: object
+      required: [ok, api, app, version, pid, watermark_free, engines]
+      properties:
+        ok:
+          type: boolean
+          const: true
+        api:
+          type: integer
+          minimum: 1
+          description: Blocking protocol version. The bridge requires `api === 1`.
+        app:
+          type: string
+          examples: [PPTRunner]
+        version:
+          type: string
+          examples: ["1.2.0"]
+          description: Informational only; never compared for admission.
+        pid:
+          type: integer
+          minimum: 1
+        watermark_free:
+          type: boolean
+          description: True when the current license allows watermark-free export (`!watermarked`).
+        engines:
+          type: object
+          required: [tts, voices]
+          properties:
+            tts:
+              type: string
+              examples: [kokoro]
+            voices:
+              type: integer
+              minimum: 0
+              description: Installed voice count. Never assert a specific number.
+    Voice:
+      type: object
+      required: [id, label, language, gender, sample_rate]
+      properties:
+        id:
+          type: string
+          pattern: "^kokoro:[a-z0-9_]+$"
+          examples: ["kokoro:af_heart"]
+          description: Engine voice id, including the `kokoro:` prefix. Use verbatim as `voice_id`.
+        label:
+          type: string
+          examples: [af_heart]
+          description: Pack file name, for display only.
+        language:
+          $ref: "#/components/schemas/Language"
+        gender:
+          type: string
+          enum: [female, male]
+          description: Derived from the second character of the Kokoro file name.
+        sample_rate:
+          type: integer
+          const: 24000
+    VoiceList:
+      type: object
+      required: [voices]
+      properties:
+        voices:
+          type: array
+          items:
+            $ref: "#/components/schemas/Voice"
+    ExtractRequest:
+      type: object
+      required: [ppt_path, source_sha256]
+      properties:
+        ppt_path:
+          type: string
+          minLength: 1
+          description: Absolute path the engine may read (container inbox copy on sandboxed macOS).
+        source_sha256:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+          description: Required. A mismatch with the file bytes returns `400 E1003`.
+        source_path:
+          type: string
+          description: Original user path, echoed for logs and naming. The engine never reads it.
+    Slide:
+      type: object
+      required: [index, title, body, notes, notes_source, has_animation]
+      properties:
+        index:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          description: Title placeholder, else the largest text block, else an empty string.
+        body:
+          type: array
+          items:
+            type: string
+          description: Visible text in reading order.
+        notes:
+          type: string
+        notes_source:
+          type: string
+          enum: [speaker_notes, none]
+        has_animation:
+          type: boolean
+    ExtractResponse:
+      type: object
+      required: [source_path, slide_count, language, slides]
+      properties:
+        source_path:
+          type: string
+          description: Echo of the request `source_path`, or `ppt_path` when it was omitted.
+        slide_count:
+          type: integer
+          minimum: 0
+        language:
+          $ref: "#/components/schemas/Language"
+        slides:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slide"
+    RenderRequest:
+      type: object
+      required: [ppt_path, source_path]
+      properties:
+        ppt_path:
+          type: string
+          minLength: 1
+        source_path:
+          type: string
+          minLength: 1
+          description: Original user path. Logging and default naming only; the engine must not read it.
+        output_name_hint:
+          type: string
+          maxLength: 64
+          pattern: "^[^/\\\\:]+$"
+          description: Single path segment, Unicode allowed. Must not contain `..` or control characters.
+        voice_id:
+          type: string
+          pattern: "^kokoro:[a-z0-9_]+$"
+          description: Omit to use the engine's automatic choice for the deck.
+        language:
+          $ref: "#/components/schemas/Language"
+        script_overrides:
+          type: array
+          items:
+            type: string
+          description: |
+            When present, length must equal the deck slide count, otherwise `400 E1001`.
+            Empty strings keep the original notes. Omit the whole field to use every original note.
+        wait_ms:
+          type: integer
+          minimum: 0
+          maximum: 600000
+          default: 60000
+          description: 0 returns immediately; values are clamped to `[0, 600000]`.
+        client_request_id:
+          type: string
+          maxLength: 64
+          description: Idempotency key reused by bridge retries for 24 hours.
+        client:
+          type: string
+          description: Free-form caller label, for logs only.
+    RenderJob:
+      type: object
+      required: [job_id, status, slide_count]
+      properties:
+        job_id:
+          type: string
+        status:
+          $ref: "#/components/schemas/JobStatus"
+        queue_position:
+          type: [integer, "null"]
+          minimum: 1
+          description: Only meaningful when `status` is `queued`.
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        stage:
+          type: [string, "null"]
+          examples: [tts]
+        stage_progress:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 100
+        eta_sec:
+          type: [number, "null"]
+          description: The engine always sends null; the bridge may estimate from progress samples.
+        artifact_path:
+          type: [string, "null"]
+          description: Engine outbox path, non-null only on `completed`.
+        duration_sec:
+          type: [number, "null"]
+          minimum: 0
+        watermarked:
+          type: [boolean, "null"]
+        slide_count:
+          type: integer
+          minimum: 0
+        engine_version:
+          type: string
+        error:
+          $ref: "#/components/schemas/ErrorDetail"
+    CancelResponse:
+      type: object
+      required: [job_id, status]
+      properties:
+        job_id:
+          type: string
+        status:
+          $ref: "#/components/schemas/JobStatus"
+    JobSummary:
+      type: object
+      required: [job_id, status, progress, slide_count, created_at]
+      properties:
+        job_id:
+          type: string
+        status:
+          $ref: "#/components/schemas/JobStatus"
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        queue_position:
+          type: [integer, "null"]
+        slide_count:
+          type: integer
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: [string, "null"]
+          format: date-time
+    JobList:
+      type: object
+      required: [jobs]
+      properties:
+        jobs:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/JobSummary"

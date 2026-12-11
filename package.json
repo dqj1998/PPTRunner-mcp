@@ -1,0 +1,52 @@
+{
+  "name": "@pptrunner/mcp",
+  "version": "0.1.0",
+  "description": "Local MCP bridge for PPTRunner: turn .pptx files into narrated MP4 videos offline.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "pptrunner-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "pptx",
+    "ppt to video",
+    "local",
+    "offline",
+    "kokoro tts"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dqj1998/PPTRunner-mcp.git"
+  },
+  "homepage": "https://pptrunner.com/",
+  "bugs": {
+    "url": "https://github.com/dqj1998/PPTRunner-mcp/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "lint:openapi": "npx --yes @redocly/cli lint docs/contract/openapi.yaml",
+    "test": "npm run build && node --test test/run.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "port": 54322,
+  "token": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+  "version": "1.2.0",
+  "pid": 8765,
+  "api": 1,
+  "origin": "msix",
+  "started_at": "2026-12-11T10:05:00Z",
+  "inbox": "C:\\Users\\example\\AppData\\Local\\PPTRunner\\inbox",
+  "outbox": "C:\\Users\\example\\AppData\\Local\\PPTRunner\\outbox"
+}

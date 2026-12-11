@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "E5002",
+    "message": "Kokoro voice model pack is missing",
+    "hint": "Open PPTRunner and download the Japanese voice pack."
+  }
+}
