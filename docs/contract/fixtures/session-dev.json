@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "port": 54323,
+  "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "version": "1.2.0",
+  "pid": 9999,
+  "api": 1,
+  "origin": "dev",
+  "started_at": "2026-12-11T10:10:00Z"
+}

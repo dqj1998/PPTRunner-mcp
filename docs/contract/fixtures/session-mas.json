@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "port": 54321,
+  "token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "version": "1.2.0",
+  "pid": 4321,
+  "api": 1,
+  "origin": "mas",
+  "started_at": "2026-12-11T10:00:00Z",
+  "inbox": "/Users/example/Library/Containers/app.pptrunner.desktop/Data/Library/Application Support/PPTRunner/inbox",
+  "outbox": "/Users/example/Library/Containers/app.pptrunner.desktop/Data/Library/Application Support/PPTRunner/outbox"
+}

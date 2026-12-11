@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pptrunner.com/contract/session.schema.json",
+  "title": "PPTRunner session.json",
+  "description": "Written atomically by the desktop app; read by the MCP bridge to find the loopback port and token. `inbox`/`outbox` are absent on non-sandboxed development builds, where paths are passed directly.",
+  "type": "object",
+  "required": [
+    "schema",
+    "port",
+    "token",
+    "version",
+    "pid",
+    "api",
+    "origin",
+    "started_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1,
+      "description": "Bridge accepts exactly 1; anything else is treated as stale."
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "token": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "32 random bytes as lowercase hex."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "App display version. Informational only."
+    },
+    "pid": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "api": {
+      "const": 1,
+      "description": "The only blocking compatibility gate."
+    },
+    "origin": {
+      "type": "string",
+      "enum": ["mas", "standalone", "dev", "msix"]
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inbox": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Absolute container directory. Present on MAS/MSIX builds."
+    },
+    "outbox": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Absolute container directory. Present on MAS/MSIX builds."
+    }
+  }
+}
