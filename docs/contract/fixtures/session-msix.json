@@ -7,6 +7,6 @@
   "api": 1,
   "origin": "msix",
   "started_at": "2026-12-11T10:05:00Z",
-  "inbox": "C:\\Users\\example\\AppData\\Local\\PPTRunner\\inbox",
-  "outbox": "C:\\Users\\example\\AppData\\Local\\PPTRunner\\outbox"
+  "inbox": "C:\\Users\\example\\AppData\\Local\\app.pptrunner.desktop\\inbox",
+  "outbox": "C:\\Users\\example\\AppData\\Local\\app.pptrunner.desktop\\outbox"
 }

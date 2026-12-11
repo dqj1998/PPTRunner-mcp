@@ -129,6 +129,12 @@ paths:
         `client_request_id` is idempotent for 24 hours (in-process). A retry with the same id
         returns the same job and never starts a second render.
 
+        Before rendering, the engine runs the same narration/effect stage as the desktop app:
+        without `script_overrides` it drafts narration (local model optional, slide text fallback);
+        with overrides it keeps the supplied narration and applies deterministic `[focus]`,
+        `[reveal]` and `[transition]` directives. If element layers are unusable for a deck, the
+        engine retries without `[reveal]` and keeps camera moves and transitions.
+
         A job cancelled while this call is waiting returns `200` with `status: cancelled` and no
         artifact.
       requestBody:

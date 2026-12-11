@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-12
+
+### Added
+
+- API v1 contract: health, voices, extract, render, render status, cancel and jobs.
+- Four MCP tools: `list_voices`, `extract_ppt_script`, `render_ppt_video`, `check_render_status`.
+- Session discovery across macOS/Windows, app wake-up, loopback bearer auth and `Origin` rejection.
+- Container inbox/outbox staging with SHA-256, artifact delivery and collision suffixes.
+- 1 s progress polling forwarded as `notifications/progress`; cancellation via
+  `notifications/cancelled` → `POST /v1/render/{job_id}/cancel`.
+- Render runs the same narration/effect stage as the desktop app: draft when no overrides are
+  supplied, deterministic focus/reveal/transitions when they are.
+- Graceful fallback to camera moves/transitions when element layers are unusable.
+- Fake desktop engine for tests, contract fixtures and OpenAPI lint in CI.
+
+### Known limitations
+
+- macOS App Store and Windows MSIX packaged wake-up are not certified yet.
+- Jobs live in the desktop process; restarting the app drops them (`E1102`).
+- Linux is best-effort.
+
+[0.1.0]: https://github.com/dqj1998/PPTRunner-mcp/releases/tag/v0.1.0
