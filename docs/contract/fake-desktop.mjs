@@ -150,9 +150,15 @@ function finish(job, status) {
   job.progress = status === "completed" ? 100 : job.progress;
   job.finishedAt = new Date().toISOString();
   if (status === "completed") {
-    job.artifactPath = `${OUTBOX ?? "/tmp"}/${job.id}.mp4`;
+    const dir = OUTBOX ?? "/tmp";
+    mkdirSync(dir, { recursive: true });
+    job.artifactPath = `${dir}/${job.id}.mp4`;
+    writeFileSync(job.artifactPath, "fake mp4 bytes");
     job.durationSec = job.slideCount * 2;
     job.watermarked = true;
+  }
+  if (status === "cancelled" && job.artifactPath) {
+    rmSync(job.artifactPath, { force: true });
   }
   if (activeJobId === job.id) activeJobId = null;
   startNext();

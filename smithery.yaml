@@ -1,0 +1,11 @@
+# Smithery manifest for @pptrunner/mcp. The package is a stdio bridge; no hosted runtime is needed.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+  commandFunction: |-
+    (config) => ({
+      command: "npx",
+      args: ["-y", "@pptrunner/mcp"]
+    })
