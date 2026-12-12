@@ -103,6 +103,16 @@ test("cancelJob stops a running render and cancellation is idempotent", async ()
   });
 });
 
+test("two clients can stage the same deck concurrently", async () => {
+  await withFake({}, async (fake) => {
+    const deck = await makeDeck(fake.dir);
+    const [first, second] = await Promise.all([stageFile(deck), stageFile(deck)]);
+    assert.equal(first.enginePath, second.enginePath);
+    assert.equal(await readFile(first.enginePath, "utf8"), await readFile(deck, "utf8"));
+    await cleanupStaged(first);
+  });
+});
+
 test("paths with spaces, CJK and emoji survive staging and delivery", async () => {
   await withFake({}, async (fake) => {
     const deck = await makeDeck(fake.dir, "培训 deck 🚀.pptx");
