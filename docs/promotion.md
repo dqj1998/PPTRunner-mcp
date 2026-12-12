@@ -2,8 +2,8 @@
 
 Status (2026-12-12):
 - **Official MCP Registry**: published `io.github.dqj1998/pptrunner-mcp` 0.1.4 via GitHub OIDC.
-- **Glama**: GitHub OAuth is currently blocked by GitHub ("You can't perform that action at this time");
-  email signup needs a human/CAPTCHA. Pending.
+- **Glama**: account created with the Gmail OTP flow; "Runs from source" submitted for review on
+  2026-12-12 (repo `dqj1998/PPTRunner-mcp`). Awaiting approval/listing URL.
 - **Smithery**: the site is now part of Arcade and the MCP proxy is shut down; no clear listing path.
 - **PulseMCP**: submissions paused (since 2026-09-03); it asks for the Official Registry instead.
 - **mcp.so**: paid $69 one-time; skipped by product decision.
@@ -69,7 +69,7 @@ project, disclose the relationship and do not mass-post.
 
 - [x] `npm publish --access public --provenance`（0.1.0，2026-12-12）
 - [ ] Smithery: reassess after the Arcade change (proxy shut down)
-- [ ] Glama: GitHub OAuth blocked; email signup pending
+- [x] Glama: submitted for review (2026-12-12); await listing URL
 - [ ] PulseMCP: paused; wait for reopening (Official Registry is the substitute)
 - [ ] mcp.so: $69 paid; skipped
 - [ ] `awesome-mcp-servers` PR (Multimedia/Video)
