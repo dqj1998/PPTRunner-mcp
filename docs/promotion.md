@@ -2,12 +2,12 @@
 
 Status (2026-12-12):
 - **Official MCP Registry**: published `io.github.dqj1998/pptrunner-mcp` 0.1.4 via GitHub OIDC.
-- **Glama**: account created with the Gmail OTP flow; "Runs from source" submitted for review on
-  2026-12-12 (repo `dqj1998/PPTRunner-mcp`). Awaiting approval/listing URL.
+- **Glama**: approved 2026-12-12. Listing: https://glama.ai/mcp/servers/dqj1998/PPTRunner-mcp
+  (README badge/backlink added to the project).
 - **Smithery**: the site is now part of Arcade and the MCP proxy is shut down; no clear listing path.
 - **PulseMCP**: submissions paused (since 2026-09-03); it asks for the Official Registry instead.
 - **mcp.so**: paid $69 one-time; skipped by product decision.
-- **GitHub PRs**: pending.
+- **GitHub PRs**: awesome-mcp-servers PR #22759 opened 2026-12-12.
 
 ## Canonical keywords
 
@@ -69,7 +69,8 @@ project, disclose the relationship and do not mass-post.
 
 - [x] `npm publish --access public --provenance`（0.1.0，2026-12-12）
 - [ ] Smithery: reassess after the Arcade change (proxy shut down)
-- [x] Glama: submitted for review (2026-12-12); await listing URL
+- [x] Glama: approved; listing https://glama.ai/mcp/servers/dqj1998/PPTRunner-mcp
+- [x] awesome-mcp-servers: PR https://github.com/punkpeye/awesome-mcp-servers/pull/22759
 - [ ] PulseMCP: paused; wait for reopening (Official Registry is the substitute)
 - [ ] mcp.so: $69 paid; skipped
 - [ ] `awesome-mcp-servers` PR (Multimedia/Video)
