@@ -61,7 +61,7 @@ project, disclose the relationship and do not mass-post.
 
 ## Submission checklist
 
-- [ ] `npm publish --access public --provenance`
+- [x] `npm publish --access public --provenance`（0.1.0，2026-12-12）
 - [ ] Smithery: connect repo, verify tool list and start command
 - [ ] Glama: verify `glama.json` and maintainer
 - [ ] PulseMCP: submit name, description, repository, npm package

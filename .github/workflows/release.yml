@@ -16,13 +16,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint:openapi
       - run: npm test
+      # Trusted Publishing: npm exchanges the GitHub OIDC token for a short-lived
+      # publish credential. No NPM_TOKEN is read here.
       - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
