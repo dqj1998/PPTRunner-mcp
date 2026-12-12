@@ -48,7 +48,10 @@ export class NotInstalledError extends Error {
 }
 
 const WAKE_BUDGET_MS = 8_000;
-const HEALTH_TIMEOUT_MS = 800;
+// Windows builds re-verify the license inside /v1/health (measured 1.5-1.7 s here), so 800 ms made
+// every probe fail and every tool report "not installed". Keep the probe tolerant; a dead app still
+// fails fast through ECONNREFUSED rather than through this timeout.
+const HEALTH_TIMEOUT_MS = 8_000;
 const POLL_INTERVAL_MS = 500;
 const SESSION_MAX_AGE_MS = 30_000;
 

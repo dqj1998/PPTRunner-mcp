@@ -4,7 +4,7 @@
  */
 
 import { createHash, randomUUID } from "node:crypto";
-import { copyFile, mkdir, rename, rm, stat } from "node:fs/promises";
+import { copyFile, mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import { basename, dirname, extname, isAbsolute, join, parse, resolve } from "node:path";
 
@@ -204,23 +204,60 @@ export async function stageFile(localPath: string): Promise<StagedFile> {
   return { enginePath: destination, sourcePath: localPath, sha256, direct: false };
 }
 
+async function exists(file: string): Promise<boolean> {
+  return stat(file).then(() => true).catch(() => false);
+}
+
+/**
+ * MSIX redirects a packaged app's AppData writes into
+ * `%LOCALAPPDATA%\Packages\<PFN>\LocalCache\{Roaming,Local}` while the session still advertises the
+ * logical `%APPDATA%`/`%LOCALAPPDATA%` path. An unpackaged MCP client cannot see that literal path, so
+ * fall back to the packaged copy when the advertised one is absent (Windows MSIX only).
+ */
+async function resolveAppDataPath(file: string): Promise<string> {
+  if (process.platform !== "win32" || !file) return file;
+  if (await exists(file)) return file;
+  const local = process.env.LOCALAPPDATA;
+  if (!local) return file;
+  const roots: Array<[string | undefined, string]> = [
+    [process.env.APPDATA, "Roaming"],
+    [local, "Local"],
+  ];
+  let packages: string[] | null = null;
+  for (const [root, layer] of roots) {
+    if (!root) continue;
+    const prefix = root.endsWith("\\") ? root : `${root}\\`;
+    if (!file.toLowerCase().startsWith(prefix.toLowerCase())) continue;
+    const tail = file.slice(prefix.length);
+    if (!packages) {
+      packages = await readdir(join(local, "Packages")).catch(() => []);
+    }
+    for (const name of packages) {
+      const candidate = join(local, "Packages", name, "LocalCache", layer, tail);
+      if (await exists(candidate)) return candidate;
+    }
+  }
+  return file;
+}
+
 /** Resolve the final path, add " (2)" on collisions, and copy unless it is already there. */
 export async function deliver(
   artifactPath: string,
   target?: string,
   sourcePath?: string,
 ): Promise<string> {
+  const source = await resolveAppDataPath(artifactPath);
   const wanted = target
     ? resolve(target)
     : sourcePath
       ? join(dirname(sourcePath), `${parse(sourcePath).name}.mp4`)
-      : join(process.cwd(), basename(artifactPath));
+      : join(process.cwd(), basename(source));
   const finalPath = await uniquePath(wanted);
-  if (resolve(artifactPath) === resolve(finalPath)) {
+  if (resolve(source) === resolve(finalPath)) {
     return finalPath;
   }
   await mkdir(dirname(finalPath), { recursive: true });
-  await copyFile(artifactPath, finalPath);
+  await copyFile(source, finalPath);
   return finalPath;
 }
 
