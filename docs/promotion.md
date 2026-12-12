@@ -1,7 +1,13 @@
 # Listing and promotion copy (P5)
 
-Status: copy prepared; directory submissions require the maintainer's accounts.
-Do not claim packaged MAS/Windows wake-up until the P3 records exist.
+Status (2026-12-12):
+- **Official MCP Registry**: published `io.github.dqj1998/pptrunner-mcp` 0.1.4 via GitHub OIDC.
+- **Glama**: GitHub OAuth is currently blocked by GitHub ("You can't perform that action at this time");
+  email signup needs a human/CAPTCHA. Pending.
+- **Smithery**: the site is now part of Arcade and the MCP proxy is shut down; no clear listing path.
+- **PulseMCP**: submissions paused (since 2026-09-03); it asks for the Official Registry instead.
+- **mcp.so**: paid $69 one-time; skipped by product decision.
+- **GitHub PRs**: pending.
 
 ## Canonical keywords
 
@@ -62,10 +68,10 @@ project, disclose the relationship and do not mass-post.
 ## Submission checklist
 
 - [x] `npm publish --access public --provenance`（0.1.0，2026-12-12）
-- [ ] Smithery: connect repo, verify tool list and start command
-- [ ] Glama: verify `glama.json` and maintainer
-- [ ] PulseMCP: submit name, description, repository, npm package
-- [ ] mcp.so: submit with tags Multimedia/Video
+- [ ] Smithery: reassess after the Arcade change (proxy shut down)
+- [ ] Glama: GitHub OAuth blocked; email signup pending
+- [ ] PulseMCP: paused; wait for reopening (Official Registry is the substitute)
+- [ ] mcp.so: $69 paid; skipped
 - [ ] `awesome-mcp-servers` PR (Multimedia/Video)
 - [ ] Official `modelcontextprotocol/servers` PR (only if it meets their scope)
 - [ ] Record submission date and listing URL in this file
