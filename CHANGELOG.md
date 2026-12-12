@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Session probing no longer reports "desktop app is not installed" when `/v1/health` answers slowly.
+  Windows builds re-verify the license inside every health call (measured 1.5-1.7 s), which exceeded
+  the previous 800 ms timeout and made every tool fail.
+- Artifact delivery falls back to the MSIX package's `LocalCache` AppData copy: a packaged session
+  advertises the logical `%APPDATA%` path, which an unpackaged client cannot read.
+
 ## [0.1.4] - 2026-12-12
 
 ### Fixed
