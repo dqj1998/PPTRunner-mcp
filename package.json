@@ -1,6 +1,6 @@
 {
   "name": "@pptrunner/mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Local MCP bridge for PPTRunner: turn .pptx files into narrated MP4 videos offline.",
   "type": "module",
   "license": "Apache-2.0",
@@ -53,5 +53,6 @@
     "ajv-formats": "^3.0.1",
     "typescript": "^5.9.3"
   },
-  "author": "amiPro LLC"
+  "author": "amiPro LLC",
+  "mcpName": "io.github.dqj1998/pptrunner-mcp"
 }

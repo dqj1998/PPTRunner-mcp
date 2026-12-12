@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-12
+
+### Added
+
+- `mcpName` and `server.json` for the Official MCP Registry; the release workflow
+  publishes with GitHub OIDC after npm.
+
 ## [0.1.2] - 2026-12-12
 
 ### Fixed
@@ -40,6 +47,7 @@ All notable changes to this project are documented here. The format follows
 - Jobs live in the desktop process; restarting the app drops them (`E1102`).
 - Linux is best-effort.
 
+[0.1.3]: https://github.com/dqj1998/PPTRunner-mcp/releases/tag/v0.1.3
 [0.1.2]: https://github.com/dqj1998/PPTRunner-mcp/releases/tag/v0.1.2
 [0.1.1]: https://github.com/dqj1998/PPTRunner-mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/dqj1998/PPTRunner-mcp/releases/tag/v0.1.0

@@ -9,6 +9,9 @@ permissions:
   contents: read
   id-token: write
 
+env:
+  MCP_PUBLISHER_VERSION: v1.8.1
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -23,6 +26,56 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint:openapi
       - run: npm test
+
       # Trusted Publishing: npm exchanges the GitHub OIDC token for a short-lived
       # publish credential. No NPM_TOKEN is read here.
       - run: npm publish --provenance --access public
+
+      - name: Wait until the npm version is visible
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          for _ in $(seq 1 30); do
+            if npm view "@pptrunner/mcp@$VERSION" version >/dev/null 2>&1; then
+              echo "npm @pptrunner/mcp@$VERSION is visible"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "npm @pptrunner/mcp@$VERSION did not become visible" >&2
+          exit 1
+
+      # Official MCP Registry. mcpName in package.json must match server.json.name.
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Authenticate to the MCP Registry (OIDC)
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish to the MCP Registry
+        run: ./mcp-publisher publish
+
+      - name: Verify the registry entry
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error \
+            "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.dqj1998/pptrunner-mcp" \
+            | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const j=JSON.parse(d);if(!j.servers?.length){process.exit(1)}console.log(j.servers[0].name, j.servers[0].version)})'
