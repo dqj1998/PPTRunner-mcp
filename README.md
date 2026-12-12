@@ -11,8 +11,9 @@ licensing stay inside the closed-source PPTRunner engine.
 
 ## Status
 
-P0–P2 are implemented and tested on macOS. The desktop app is required. MAS (Mac App Store) and
-Windows MSIX packaged builds are still being verified; Linux is best-effort.
+P0–P2 are implemented and tested. The desktop app is required. macOS MAS sandbox (dev-signed) is
+verified for session, staging, rendering and URL wake-up; Windows MSIX packaged builds are still
+being verified. Linux is best-effort.
 
 ## Install
 
