@@ -9,6 +9,8 @@ licensing stay inside the closed-source PPTRunner engine.
 
 ![PPT Runner MCP demo](docs/assets/demo.gif)
 
+[![PPTRunner MCP server](https://glama.ai/mcp/servers/dqj1998/PPTRunner-mcp/badges/score.svg)](https://glama.ai/mcp/servers/dqj1998/PPTRunner-mcp)
+
 ## Status
 
 P0–P2 are implemented and tested. The desktop app is required. macOS MAS sandbox (dev-signed) is
