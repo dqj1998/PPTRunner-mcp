@@ -35,8 +35,9 @@ jobs:
         run: |
           set -euo pipefail
           VERSION=$(node -p "require('./package.json').version")
-          for _ in $(seq 1 30); do
-            if npm view "@pptrunner/mcp@$VERSION" version >/dev/null 2>&1; then
+          URL="https://registry.npmjs.org/@pptrunner%2Fmcp/$VERSION"
+          for _ in $(seq 1 90); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL")" = "200" ]; then
               echo "npm @pptrunner/mcp@$VERSION is visible"
               exit 0
             fi
