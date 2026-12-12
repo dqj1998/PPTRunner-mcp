@@ -79,4 +79,4 @@ jobs:
           set -euo pipefail
           curl --fail --silent --show-error \
             "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.dqj1998/pptrunner-mcp" \
-            | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const j=JSON.parse(d);if(!j.servers?.length){process.exit(1)}console.log(j.servers[0].name, j.servers[0].version)})'
+            | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const j=JSON.parse(d);const s=j.servers?.[0]?.server;if(!s||s.name!=="io.github.dqj1998/pptrunner-mcp"){process.exit(1)}console.log(s.name, s.version)})' 
