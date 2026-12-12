@@ -3,7 +3,7 @@
  * Contract: docs/contract/openapi.yaml (ADR-0016, ADR-0017).
  */
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { copyFile, mkdir, rename, rm, stat } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import { basename, dirname, extname, isAbsolute, join, parse, resolve } from "node:path";
@@ -189,9 +189,16 @@ export async function stageFile(localPath: string): Promise<StagedFile> {
   const destination = join(session.inbox, `${sha256}.pptx`);
   const existing = await stat(destination).catch(() => null);
   if (!existing) {
-    const part = `${destination}.part`;
+    // A unique .part per process: two agents may stage the same deck at the same time.
+    const part = `${destination}.${process.pid}.${randomUUID()}.part`;
     await copyFile(localPath, part);
-    await rename(part, destination);
+    try {
+      await rename(part, destination);
+    } catch (error) {
+      const won = await stat(destination).then(() => true).catch(() => false);
+      if (!won) throw error;
+      await rm(part, { force: true }).catch(() => undefined);
+    }
   }
   debug(`staged ${localPath} -> ${destination}`);
   return { enginePath: destination, sourcePath: localPath, sha256, direct: false };
