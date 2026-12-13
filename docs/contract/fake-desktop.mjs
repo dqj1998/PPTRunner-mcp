@@ -19,8 +19,9 @@
 
 import { createServer } from "node:http";
 import { randomBytes, randomUUID, createHash, timingSafeEqual } from "node:crypto";
-import { chmodSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const SESSION_FILE = process.env.PPTR_FAKE_SESSION;
 const TOKEN = process.env.PPTR_FAKE_TOKEN ?? randomBytes(32).toString("hex");
@@ -32,6 +33,9 @@ const SLIDE_COUNT = Number(process.env.PPTR_FAKE_SLIDES ?? 3);
 const API_VERSION = 1;
 
 const VOICES = ["af_heart", "am_michael", "jf_gongitsune", "zm_009", "zf_001"];
+
+// Same snapshot the bridge generates its guide from, so extract can report a matching catalog.
+const DIRECTIVES = JSON.parse(readFileSync(fileURLToPath(new URL("./directives.json", import.meta.url)), "utf8"));
 
 const jobs = new Map();
 const idempotency = new Map();
@@ -109,6 +113,7 @@ function jobView(job) {
     watermarked: job.watermarked,
     slide_count: job.slideCount,
     engine_version: "1.2.0",
+    ...(job.warnings?.length ? { warnings: job.warnings } : {}),
   };
 }
 
@@ -173,6 +178,25 @@ async function waitFor(job, waitMs) {
   return job;
 }
 
+// Directive targets the fake deck exposes; anything else degrades, like the real engine.
+const KNOWN_TARGETS = new Set(["chart_1", "shape_2", "el_chart1", "el_shape2"]);
+
+function storyWarnings(overrides) {
+  if (!Array.isArray(overrides)) return [];
+  const warnings = [];
+  overrides.forEach((text, index) => {
+    for (const match of String(text).matchAll(/\[(?:focus|reveal|hide)\s*:\s*([^\]|\n]+)/g)) {
+      const target = match[1].trim();
+      if (!KNOWN_TARGETS.has(target)) {
+        warnings.push(
+          `slide ${index + 1}: STORY006 focus target \`${target}\` not found; camera_overview used`,
+        );
+      }
+    }
+  });
+  return warnings;
+}
+
 function createJob(body) {
   const id = randomUUID();
   const job = {
@@ -185,6 +209,7 @@ function createJob(body) {
     durationSec: null,
     watermarked: null,
     slideCount: SLIDE_COUNT,
+    warnings: storyWarnings(body.script_overrides),
     cancelRequested: false,
     createdAt: new Date().toISOString(),
     finishedAt: null,
@@ -289,12 +314,33 @@ const server = createServer(async (req, res) => {
         notes: index === 0 ? "Opening line." : "",
         notes_source: index === 0 ? "speaker_notes" : "none",
         has_animation: false,
+        elements:
+          index === 0
+            ? [
+                {
+                  id: "chart_1",
+                  alias: "el_chart1",
+                  kind: "chart",
+                  text: "Revenue",
+                  bbox: [0.1, 0.2, 0.5, 0.4],
+                },
+              ]
+            : [
+                {
+                  id: "shape_2",
+                  alias: "el_shape2",
+                  kind: "shape",
+                  text: `Point ${index + 1}`,
+                  bbox: [0.1, 0.3, 0.8, 0.2],
+                },
+              ],
       }));
       return send(res, 200, {
         source_path: body.source_path ?? body.ppt_path,
         slide_count: SLIDE_COUNT,
         language: "en",
         slides,
+        directives: DIRECTIVES,
       });
     }
 

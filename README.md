@@ -94,12 +94,46 @@ conversation going.
 | Tool | Arguments | What it does |
 |---|---|---|
 | `list_voices` | `language?: "ja" \| "zh" \| "en"` | Lists installed Kokoro voices with id, gender and sample rate. |
-| `extract_ppt_script` | `ppt_path` | Returns slide titles, visible text and speaker notes as a JSON array. |
+| `extract_ppt_script` | `ppt_path` | Returns slide titles, visible text, speaker notes and the `elements` each slide can address with `[focus]`/`[reveal]`/`[hide]`. |
 | `render_ppt_video` | `ppt_path`, `output_path?`, `voice_id?`, `language?`, `script_overrides?`, `wait_ms?` | Renders the deck. Without `script_overrides` the engine runs the same draft/effect stage as the desktop app; with overrides it keeps your narration and still adds deterministic focus/reveal/transitions. |
 | `check_render_status` | `job_id` | Follows a job that did not finish inside `wait_ms`; terminal success returns the same text as a completed render. |
 
 `render_ppt_video` returns `200 completed` inside the call or `202` with a `job_id`. Default
 `wait_ms` is 60 s; pass `0` to return immediately. One render runs at a time; up to eight queue.
+
+A completed render ends with a `Warnings:` block when the engine had to degrade something, for example a
+`[focus]` target that did not exist. The render still succeeds; the warning names the slide and the code.
+
+## Directives
+
+`script_overrides` takes plain narration, but each slide string may also carry the inline directives the
+desktop editor writes. The same table ships in the server `instructions`, so an agent sees it without
+reading this file.
+
+<!-- directives:begin -->
+| Directive | What it does |
+|---|---|
+| `[pause: 0.4s]` | silence; 0-5000 ms, "400ms" also works |
+| `[speed: 0.9]` | speech rate 0.6-1.5, until the end of the sentence |
+| `[say: ディーエックス]` | TTS pronunciation override, e.g. [say: ディーエックス] for "DX" |
+| `[emph]...[/emph]` | emphasis; also a highlight candidate |
+| `[lang: en]` | switch language mid-sentence (zh \| ja \| en) |
+| `[break]` | force a new paragraph |
+| `[next]` | advance PowerPoint's native click sequence |
+| `[focus: chart_1 \| glow]` | camera move onto one element |
+| `[reveal: chart_1 \| fade]` | element entrance |
+| `[hide: chart_1 \| fade_out]` | element exit |
+| `[transition: push left 800ms]` | how the slide enters; at most one per slide, ignored on slide 1 |
+| `[focus: <target> \| <effect>]` | Camera move; effects: zoom, pulse, glow, spotlight, callout, rows. |
+| `[reveal: <target> \| <effect>]` | Entrance or emphasis: appear, fade, fly_in, float_up, wipe, zoom, grow, bounce, pulse, glow, shake_soft, color_flash. |
+| `[hide: <target> \| <effect>]` | Exit: fade_out, fly_out, zoom_out. |
+| `[transition: <effect> <param>? <duration>?]` | Page entry; effects: none, fade_cross, dip, push, cover, uncover, wipe, split, iris, zoom_in, zoom_out, morph. |
+<!-- directives:end -->
+
+Targets are the `id` or `alias` values from `extract_ppt_script`. An id (`shape_2`, `table_1`, `pic_1`) always
+works; an alias (`el_table1`) is the name the engine itself writes. Copy them instead of inventing them: an
+unresolved target degrades to a plain camera overview without failing the render, while an unknown tag or an
+out-of-range value fails the whole render.
 
 ## How it works
 

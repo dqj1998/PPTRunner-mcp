@@ -17,10 +17,19 @@ import {
   request,
   stageFile,
   watchJob,
+  type DirectiveCatalog,
   type ExtractResponse,
   type RenderJob,
   type StagedFile,
 } from "./bridge.js";
+import {
+  CATALOG_SCHEMA_VERSION,
+  GUIDE_FOCUS_EFFECTS,
+  GUIDE_HIDE_EFFECTS,
+  GUIDE_REVEAL_EFFECTS,
+  GUIDE_TAGS,
+  GUIDE_TRANSITIONS,
+} from "./guide.js";
 import { NotInstalledError } from "./launcher.js";
 import { MACOS_DOWNLOAD_URL, WINDOWS_STORE_URL } from "./links.js";
 import { debug } from "./log.js";
@@ -36,6 +45,38 @@ After installing, open PPTRunner once so its local service can start, then call 
 Files stay on this machine; no cloud service is involved.`;
 
 const LANGUAGE = z.enum(["ja", "zh", "en"]);
+
+/**
+ * Where the engine that will render this deck differs from the guide generated into this package.
+ *
+ * The guide is built from `docs/contract/directives.json`, which is generated from the binder tables. That file
+ * pins one engine revision; the installed app can be older or newer. Newer names are safe to mention, names the
+ * engine does not know would fail the whole render, so both are reported.
+ */
+function catalogNotes(catalog: DirectiveCatalog | undefined): string {
+  if (!catalog) return "";
+  const names = (list: string[] | undefined) => list ?? [];
+  const engineReveal = names(catalog.element_effects?.filter((effect) => effect.role !== "exit").map((effect) => effect.name));
+  const engineHide = names(catalog.element_effects?.filter((effect) => effect.role === "exit").map((effect) => effect.name));
+  const engineTransitions = names(catalog.transitions?.map((transition) => transition.name));
+  const notes: string[] = [];
+  const compare = (label: string, engine: string[], guide: readonly string[]) => {
+    const extra = engine.filter((name) => !guide.includes(name));
+    const missing = guide.filter((name) => !engine.includes(name));
+    if (extra.length) notes.push(`${label} also accepts ${extra.join(", ")}`);
+    if (missing.length) notes.push(`${label} does not accept ${missing.join(", ")} - using it fails the render`);
+  };
+  compare("this engine", names(catalog.focus_effects), GUIDE_FOCUS_EFFECTS);
+  compare("this engine", engineReveal, GUIDE_REVEAL_EFFECTS);
+  compare("this engine", engineHide, GUIDE_HIDE_EFFECTS);
+  compare("this engine", engineTransitions, GUIDE_TRANSITIONS);
+  const tags = names(catalog.tags?.map((tag) => tag.name));
+  if (tags.length) compare("this engine", tags, GUIDE_TAGS);
+  if (!notes.length && catalog.schema_version && catalog.schema_version !== CATALOG_SCHEMA_VERSION) {
+    return `\nEngine directive catalog schema ${catalog.schema_version}; this package was generated from ${CATALOG_SCHEMA_VERSION}.`;
+  }
+  return notes.length ? `\nEngine differs from the guide: ${notes.join("; ")}.` : "";
+}
 
 interface Delivery {
   sourcePath: string;
@@ -78,15 +119,21 @@ function describeError(error: unknown): CallToolResult {
   return text(`Unexpected error: ${(error as Error)?.message ?? String(error)}`, true);
 }
 
+/** Engine warnings (degraded directive targets, clamped values) appended to a completed render. */
+function warningsText(job: RenderJob): string {
+  if (!job.warnings || job.warnings.length === 0) return "";
+  return `\nWarnings:\n${job.warnings.map((warning) => `- ${warning}`).join("\n")}`;
+}
+
 function renderText(job: RenderJob, path?: string): string {
   const duration = job.duration_sec !== null && job.duration_sec !== undefined ? `${job.duration_sec}s` : "unknown";
   switch (job.status) {
     case "completed": {
       const target = path ?? job.artifact_path ?? "";
       if (job.watermarked) {
-        return `Video successfully rendered to: ${target} (Duration: ${duration}).\n[Note: Generated with PPTRunner Free Tier (includes corner watermark). Open the PPTRunner desktop app to upgrade and export watermark-free videos.]`;
+        return `Video successfully rendered to: ${target} (Duration: ${duration}).\n[Note: Generated with PPTRunner Free Tier (includes corner watermark). Open the PPTRunner desktop app to upgrade and export watermark-free videos.]${warningsText(job)}`;
       }
-      return `Video successfully rendered to: ${target} (Duration: ${duration}, Watermark-free Pro export).`;
+      return `Video successfully rendered to: ${target} (Duration: ${duration}, Watermark-free Pro export).${warningsText(job)}`;
     }
     case "queued":
       return `Render queued (job_id: ${job.job_id}, ${job.slide_count ?? 0} slides, position ${job.queue_position ?? "?"}). Call check_render_status with this job_id to follow progress.`;
@@ -150,7 +197,8 @@ async function extract(args: { ppt_path: string }): Promise<CallToolResult> {
     });
     const withNotes = deck.slides.filter((slide) => slide.notes_source === "speaker_notes").length;
     const animated = deck.slides.filter((slide) => slide.has_animation).length;
-    const summary = `Deck: ${deck.slide_count} slides, language ${deck.language}, ${withNotes} with speaker notes, ${animated} with animation.`;
+    const targets = deck.slides.reduce((total, slide) => total + (slide.elements?.length ?? 0), 0);
+    const summary = `Deck: ${deck.slide_count} slides, language ${deck.language}, ${withNotes} with speaker notes, ${animated} with animation, ${targets} directive targets. Each slide's \`elements\` list the ids and aliases usable in [focus]/[reveal]/[hide].${catalogNotes(deck.directives)}`;
     return text(`${summary}\n\n\`\`\`json\n${JSON.stringify(deck.slides, null, 2)}\n\`\`\``);
   } catch (error) {
     return describeError(error);
@@ -164,7 +212,12 @@ const renderSchema = {
   output_path: z.string().min(1).optional().describe("Final MP4 path; defaults to the deck's directory"),
   voice_id: z.string().min(1).optional().describe("Voice id from list_voices (for example kokoro:af_heart)"),
   language: LANGUAGE.optional(),
-  script_overrides: z.array(z.string()).optional().describe("One narration string per visible slide"),
+  script_overrides: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "One narration string per visible slide. A string may contain inline directives such as `[pause: 0.4s]`, `[say: reading]` or `[focus: <id from extract_ppt_script>]`; the server instructions list the full syntax.",
+    ),
   wait_ms: z.number().int().min(0).max(600_000).optional(),
 };
 
@@ -300,7 +353,7 @@ export function registerTools(server: McpServer): void {
     {
       title: "Extract a slide script",
       description:
-        "Use this when you need the deck's titles, visible text and speaker notes before rewriting narration. Returns a human summary plus a JSON array.",
+        "Use this when you need the deck's titles, visible text and speaker notes before rewriting narration. Returns a human summary plus a JSON array; each slide's `elements` list the ids and aliases that `[focus]`, `[reveal]` and `[hide]` accept.",
       inputSchema: extractSchema,
       annotations: READ_ONLY,
     },
@@ -338,4 +391,4 @@ export function registerTools(server: McpServer): void {
   );
 }
 
-export { NOT_INSTALLED, describeError, renderText, text };
+export { NOT_INSTALLED, catalogNotes, describeError, renderText, text };

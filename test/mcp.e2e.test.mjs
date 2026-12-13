@@ -22,6 +22,11 @@ test("the published MCP server exposes four tools and completes a render end to 
 
   try {
     await client.connect(transport);
+    const instructions = client.getInstructions() ?? "";
+    assert.match(instructions, /\[say:/, "the directive guide ships with the server instructions");
+    assert.match(instructions, /\[pause:/);
+    assert.match(instructions, /extract_ppt_script/);
+
     const tools = await client.listTools();
     assert.deepEqual(
       tools.tools.map((tool) => tool.name).sort(),
@@ -39,7 +44,10 @@ test("the published MCP server exposes four tools and completes a render end to 
       { timeout: 10_000 },
     );
     assert.match(extracted.content[0].text, /Deck: 3 slides/);
+    assert.match(extracted.content[0].text, /directive targets/);
     assert.match(extracted.content[0].text, /```json/);
+    assert.match(extracted.content[0].text, /"alias": "el_chart1"/);
+    assert.doesNotMatch(extracted.content[0].text, /Engine differs from the guide/);
 
     const rendered = await client.callTool(
       {
@@ -52,6 +60,26 @@ test("the published MCP server exposes four tools and completes a render end to 
     assert.match(rendered.content[0].text, /Video successfully rendered to:/);
     assert.match(rendered.content[0].text, /PPT Runner|PPTRunner Free Tier/);
     assert.equal(await readFile(output, "utf8"), "fake mp4 bytes");
+
+    const withDirectives = await client.callTool(
+      {
+        name: "render_ppt_video",
+        arguments: {
+          ppt_path: deck,
+          output_path: join(fake.dir, "directives.mp4"),
+          wait_ms: 5_000,
+          script_overrides: [
+            "Revenue [focus: chart_1] grew, [pause: 0.4s] and DX [say: ディーエックス] shipped.",
+            "This target does not exist: [focus: chart_9].",
+            "Closing line.",
+          ],
+        },
+      },
+      undefined,
+      { timeout: 15_000 },
+    );
+    assert.match(withDirectives.content[0].text, /^Video successfully rendered to:/);
+    assert.match(withDirectives.content[0].text, /Warnings:\n- slide 2: STORY006/);
 
     const queued = await client.callTool(
       {

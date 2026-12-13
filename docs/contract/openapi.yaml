@@ -442,6 +442,51 @@ components:
           enum: [speaker_notes, none]
         has_animation:
           type: boolean
+        elements:
+          type: array
+          description: |
+            Everything the narration can address with `[focus]`, `[reveal]` or `[hide]`, in z-order.
+            Absent on engines older than the element-exposure revision; the bridge treats it as optional.
+          items:
+            $ref: "#/components/schemas/SlideElement"
+    SlideElement:
+      type: object
+      required: [id, kind, text]
+      properties:
+        id:
+          type: string
+          description: |
+            Native element id (`shape_2`, `pic_1`, `table_1`, `group_3.shape_1`). Always a valid directive
+            target, including for pictures, which are never auto-targeted.
+          examples: ["table_1"]
+        alias:
+          type: string
+          description: |
+            Alias the deterministic focus/reveal stage records for this element (`el_` + the id). Valid as a
+            `[focus]` target, and the name the engine itself writes. Absent when the stage never targets it
+            (pictures, page furniture, title placeholders, very short labels).
+          examples: ["el_table1"]
+        kind:
+          type: string
+          description: "`shape` | `pic` | `media` | `chart` | `table` | `group`."
+          examples: ["table"]
+        text:
+          type: string
+          description: Trimmed element text; empty for pictures and textless shapes.
+        bbox:
+          type: array
+          description: Normalized `[x, y, w, h]` in slide space, for describing a position in the narration.
+          minItems: 4
+          maxItems: 4
+          items:
+            type: number
+        row_headers:
+          type: array
+          description: |
+            Table only: the first cell of each row, row 1 first. `[focus: <id> | rowN]` uses the same 1-based
+            numbering, so the header row is `row1`.
+          items:
+            type: string
     ExtractResponse:
       type: object
       required: [source_path, slide_count, language, slides]
@@ -458,6 +503,77 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Slide"
+        directives:
+          $ref: "#/components/schemas/DirectiveCatalog"
+    DirectiveCatalog:
+      type: object
+      description: |
+        Inline directive vocabulary of the engine build, generated from the binder tables. `docs/contract/directives.json`
+        is the committed snapshot; the bridge generates its guide from that file and reports any difference here at
+        runtime, so an older or newer desktop app is described by its own names instead of the package's.
+      required: [schema_version, tags]
+      properties:
+        schema_version:
+          type: string
+          description: Shape version of this object, not the set of tags inside it.
+        spec:
+          type: string
+          description: Where the human-readable rules live, e.g. `story-md.md §3`.
+        tags:
+          type: array
+          items:
+            type: object
+            required: [name, example]
+            properties:
+              name:
+                type: string
+                examples: ["focus"]
+              value:
+                type: string
+                description: "`none` | `text` | `duration` | `rate` | `language` | `target` | `effect`"
+              close:
+                type: string
+                description: Closing tag for wrapping directives (`[emph]…[/emph]`).
+              example:
+                type: string
+                examples: ["[focus: chart_1 | glow]"]
+        focus_effects:
+          type: array
+          items:
+            type: string
+        element_effects:
+          type: array
+          items:
+            type: object
+            required: [name, role]
+            properties:
+              name:
+                type: string
+              role:
+                type: string
+                enum: [entrance, emphasis, exit]
+              direction:
+                type: string
+                description: Default direction the effect moves in.
+              needs_geometry:
+                type: boolean
+        transitions:
+          type: array
+          items:
+            type: object
+            required: [name]
+            properties:
+              name:
+                type: string
+              params:
+                type: array
+                description: Accepted parameters; the first one is the default.
+                items:
+                  type: string
+        limits:
+          type: object
+          additionalProperties: true
+          description: Allowed ranges and default durations, as `[min, max]` pairs.
     RenderRequest:
       type: object
       required: [ppt_path, source_path]
@@ -539,6 +655,15 @@ components:
           minimum: 0
         engine_version:
           type: string
+        warnings:
+          type: array
+          description: |
+            Non-fatal story diagnostics from the narration the caller supplied, for example a `[focus]`
+            target that did not resolve (`STORY006`) or a clamped `[pause]`. Absent when nothing was
+            reported. The render still succeeded; warnings mean an effect was degraded or adjusted.
+          items:
+            type: string
+          examples: [["slide 2: STORY006 focus target `chart_9` not found; camera_overview used"]]
         error:
           $ref: "#/components/schemas/ErrorDetail"
     CancelResponse:

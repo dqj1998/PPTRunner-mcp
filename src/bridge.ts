@@ -52,7 +52,20 @@ export interface RenderJob {
   watermarked?: boolean | null;
   slide_count?: number;
   engine_version?: string;
+  /** Non-fatal story diagnostics (a degraded `[focus]` target, a clamped pause) from the supplied narration. */
+  warnings?: string[];
   error?: { code: string; message: string; hint?: string };
+}
+
+/** Inline directive vocabulary of the engine that will render the deck. Absent on older engines. */
+export interface DirectiveCatalog {
+  schema_version?: string;
+  spec?: string;
+  tags?: Array<{ name: string; value?: string; close?: string; example?: string }>;
+  focus_effects?: string[];
+  element_effects?: Array<{ name: string; role?: string; direction?: string; needs_geometry?: boolean }>;
+  transitions?: Array<{ name: string; params?: string[] }>;
+  limits?: Record<string, unknown>;
 }
 
 export interface ExtractResponse {
@@ -66,7 +79,17 @@ export interface ExtractResponse {
     notes: string;
     notes_source: "speaker_notes" | "none";
     has_animation: boolean;
+    /** Absent on engines that predate element exposure. */
+    elements?: Array<{
+      id: string;
+      alias?: string;
+      kind: string;
+      text: string;
+      bbox?: number[];
+      row_headers?: string[];
+    }>;
   }>;
+  directives?: DirectiveCatalog;
 }
 
 const REQUEST_TIMEOUT_MS = 75_000;

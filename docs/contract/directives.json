@@ -1,0 +1,246 @@
+{
+  "schema_version": "1.0",
+  "spec": "story-md.md §3",
+  "tags": [
+    {
+      "name": "pause",
+      "value": "duration",
+      "example": "[pause: 0.4s]"
+    },
+    {
+      "name": "speed",
+      "value": "rate",
+      "example": "[speed: 0.9]"
+    },
+    {
+      "name": "say",
+      "value": "text",
+      "example": "[say: ディーエックス]"
+    },
+    {
+      "name": "emph",
+      "value": "none",
+      "close": "/emph",
+      "example": "[emph]強調[/emph]"
+    },
+    {
+      "name": "lang",
+      "value": "language",
+      "example": "[lang: en]"
+    },
+    {
+      "name": "break",
+      "value": "none",
+      "example": "[break]"
+    },
+    {
+      "name": "next",
+      "value": "none",
+      "example": "[next]"
+    },
+    {
+      "name": "focus",
+      "value": "target",
+      "example": "[focus: chart_1 | glow]"
+    },
+    {
+      "name": "reveal",
+      "value": "target",
+      "example": "[reveal: chart_1 | fade]"
+    },
+    {
+      "name": "hide",
+      "value": "target",
+      "example": "[hide: chart_1 | fade_out]"
+    },
+    {
+      "name": "transition",
+      "value": "effect",
+      "example": "[transition: push left 800ms]"
+    }
+  ],
+  "focus_effects": [
+    "zoom",
+    "pulse",
+    "glow",
+    "spotlight",
+    "callout",
+    "rows"
+  ],
+  "element_effects": [
+    {
+      "name": "appear",
+      "role": "entrance",
+      "needs_geometry": false
+    },
+    {
+      "name": "fade",
+      "role": "entrance",
+      "needs_geometry": false
+    },
+    {
+      "name": "fly_in",
+      "role": "entrance",
+      "direction": "up",
+      "needs_geometry": true
+    },
+    {
+      "name": "float_up",
+      "role": "entrance",
+      "needs_geometry": false
+    },
+    {
+      "name": "wipe",
+      "role": "entrance",
+      "direction": "up",
+      "needs_geometry": true
+    },
+    {
+      "name": "zoom",
+      "role": "entrance",
+      "needs_geometry": true
+    },
+    {
+      "name": "grow",
+      "role": "entrance",
+      "needs_geometry": true
+    },
+    {
+      "name": "bounce",
+      "role": "entrance",
+      "needs_geometry": false
+    },
+    {
+      "name": "pulse",
+      "role": "emphasis",
+      "needs_geometry": true
+    },
+    {
+      "name": "glow",
+      "role": "emphasis",
+      "needs_geometry": false
+    },
+    {
+      "name": "shake_soft",
+      "role": "emphasis",
+      "needs_geometry": false
+    },
+    {
+      "name": "color_flash",
+      "role": "emphasis",
+      "needs_geometry": false
+    },
+    {
+      "name": "fade_out",
+      "role": "exit",
+      "needs_geometry": false
+    },
+    {
+      "name": "fly_out",
+      "role": "exit",
+      "direction": "down",
+      "needs_geometry": true
+    },
+    {
+      "name": "zoom_out",
+      "role": "exit",
+      "needs_geometry": true
+    }
+  ],
+  "transitions": [
+    {
+      "name": "none",
+      "params": []
+    },
+    {
+      "name": "fade_cross",
+      "params": []
+    },
+    {
+      "name": "dip",
+      "params": [
+        "black",
+        "white"
+      ]
+    },
+    {
+      "name": "push",
+      "params": [
+        "left",
+        "right",
+        "up",
+        "down"
+      ]
+    },
+    {
+      "name": "cover",
+      "params": [
+        "left",
+        "right",
+        "up",
+        "down"
+      ]
+    },
+    {
+      "name": "uncover",
+      "params": [
+        "left",
+        "right",
+        "up",
+        "down"
+      ]
+    },
+    {
+      "name": "wipe",
+      "params": [
+        "left",
+        "right",
+        "up",
+        "down"
+      ]
+    },
+    {
+      "name": "split",
+      "params": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    {
+      "name": "iris",
+      "params": []
+    },
+    {
+      "name": "zoom_in",
+      "params": []
+    },
+    {
+      "name": "zoom_out",
+      "params": []
+    },
+    {
+      "name": "morph",
+      "params": []
+    }
+  ],
+  "limits": {
+    "pause_ms": [
+      0,
+      5000
+    ],
+    "speed": [
+      0.6,
+      1.5
+    ],
+    "transition_ms": [
+      200,
+      3000
+    ],
+    "element_effect_ms": [
+      200,
+      3000
+    ],
+    "default_transition_ms": 700,
+    "default_element_effect_ms": 600
+  }
+}
