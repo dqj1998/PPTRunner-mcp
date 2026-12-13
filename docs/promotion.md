@@ -1,13 +1,15 @@
 # Listing and promotion copy (P5)
 
-Status (2026-12-12):
-- **Official MCP Registry**: published `io.github.dqj1998/pptrunner-mcp` 0.1.4 via GitHub OIDC.
+Status (2026-12-13):
+- **Official MCP Registry**: published `io.github.dqj1998/pptrunner-mcp` 0.1.5 via GitHub OIDC.
 - **Glama**: approved 2026-12-12. Listing: https://glama.ai/mcp/servers/dqj1998/PPTRunner-mcp
-  (README badge/backlink added to the project).
+  (README badge/backlink added to the project). Evaluated 2026-12-12 23:00: TDQS 4/5.0 across
+  the 4 tools; the listing renders the README.
 - **Smithery**: the site is now part of Arcade and the MCP proxy is shut down; no clear listing path.
 - **PulseMCP**: submissions paused (since 2026-09-03); it asks for the Official Registry instead.
 - **mcp.so**: paid $69 one-time; skipped by product decision.
-- **GitHub PRs**: awesome-mcp-servers PR #22759 opened 2026-12-12.
+- **GitHub PRs**: awesome-mcp-servers PR #22759 opened 2026-12-12; the Glama score (4/5.0) was
+  posted in reply to the badge check on 2026-12-13.
 
 ## Canonical keywords
 
