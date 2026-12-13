@@ -4,7 +4,26 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.5] - 2026-12-13
+
+### Added
+
+- Server `instructions` carry the inline directive syntax (`[say]`, `[pause]`, `[focus]`, `[reveal]`, `[hide]`,
+  `[transition]`, …), so an agent can write narration that uses the desktop effects instead of plain prose.
+  `script_overrides` points at it.
+- `extract_ppt_script` returns per-slide `elements` (id, alias, kind, text, bbox, row headers): the targets
+  `[focus]`, `[reveal]` and `[hide]` accept. Engines older than this revision omit it.
+- `extract_ppt_script` also returns the engine's `directives` catalog: tag names, focus/reveal/hide effects,
+  transitions and allowed ranges, generated in the desktop app from the binder's own tables.
+- Completed renders append a `Warnings:` block when the engine degraded a directive target or clamped a value,
+  so the agent can correct the script in the same conversation.
+
+### Changed
+
+- `src/guide.ts` and the README directive table are generated from `docs/contract/directives.json`
+  (`npm run gen:guide`), and CI fails when they are stale. When the installed app's catalog differs from the
+  guide, the extract result names the effects only one side knows, so an older app cannot be told to use a tag
+  that fails the render.
 
 ### Fixed
 
@@ -64,6 +83,7 @@ All notable changes to this project are documented here. The format follows
 - Jobs live in the desktop process; restarting the app drops them (`E1102`).
 - Linux is best-effort.
 
+[0.1.5]: https://github.com/dqj1998/PPTRunner-mcp/releases/tag/v0.1.5
 [0.1.4]: https://github.com/dqj1998/PPTRunner-mcp/releases/tag/v0.1.4
 [0.1.3]: https://github.com/dqj1998/PPTRunner-mcp/releases/tag/v0.1.3
 [0.1.2]: https://github.com/dqj1998/PPTRunner-mcp/releases/tag/v0.1.2

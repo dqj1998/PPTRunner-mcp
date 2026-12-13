@@ -4,5 +4,6 @@ import "./session-fixtures.test.mjs";
 import "./contract.test.mjs";
 import "./registry.test.mjs";
 import "./bridge.test.mjs";
+import "./directives.test.mjs";
 import "./format.test.mjs";
 import "./mcp.e2e.test.mjs";

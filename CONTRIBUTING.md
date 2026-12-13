@@ -26,6 +26,22 @@ adds/removes a field, status or error code must:
 Do not add a fifth MCP tool without a product decision; cancellation is a protocol notification,
 not a tool.
 
+## The generated directive guide
+
+`src/guide.ts` and the README table are generated from `docs/contract/directives.json`, which the desktop
+repository produces from the binder's own tables:
+
+```bash
+# in PPTRunnerApp
+cargo run -p pptr-binder --example directives > docs/contract/directives.json
+# here
+cp ../PPTRunnerApp/docs/contract/directives.json docs/contract/directives.json
+npm run gen:guide      # or npm run check:guide to verify
+```
+
+Never edit `src/guide.ts` by hand. A tag the fixture adds must get a `DESCRIPTIONS` entry in
+`scripts/gen-guide.mjs`; the generator fails loudly instead of emitting an undocumented line.
+
 ## Pull requests
 
 - Keep changes focused; include a test for behaviour changes.

@@ -1,6 +1,6 @@
 {
   "name": "@pptrunner/mcp",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Local MCP bridge for PPTRunner: turn .pptx files into narrated MP4 videos offline.",
   "type": "module",
   "license": "Apache-2.0",
@@ -37,11 +37,13 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "npm run gen:guide && tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
     "lint:openapi": "npx --yes @redocly/cli lint docs/contract/openapi.yaml",
-    "test": "npm run build && node --test test/run.mjs",
-    "prepublishOnly": "npm run build && npm test"
+    "test": "npm run check:guide && npm run build && node --test test/run.mjs",
+    "prepublishOnly": "npm run build && npm test",
+    "gen:guide": "node scripts/gen-guide.mjs",
+    "check:guide": "node scripts/gen-guide.mjs --check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

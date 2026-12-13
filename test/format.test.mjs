@@ -44,6 +44,16 @@ test("watermarked, pro, queued, running and cancelled copies are stable", () => 
   assert.equal(renderText(job({ status: "cancelled" })), "Render cancelled (job_id: job-1).");
 });
 
+test("engine warnings follow a completed render and never touch the frozen first lines", () => {
+  const withWarnings = job({
+    warnings: ["slide 2: STORY006 focus target `chart_9` not found; camera_overview used"],
+  });
+  const text = renderText(withWarnings);
+  assert.match(text, /^Video successfully rendered to: \/tmp\/out\.mp4 \(Duration: 6s\)\./);
+  assert.ok(text.endsWith("\nWarnings:\n- slide 2: STORY006 focus target `chart_9` not found; camera_overview used"));
+  assert.ok(!renderText(job({ warnings: [] })).includes("Warnings:"));
+});
+
 test("user-fixable errors return isError:false and contract errors keep the code", () => {
   const notFound = describeError(new DesktopError(404, "E1102", "Unknown job"));
   assert.equal(notFound.isError, false);
