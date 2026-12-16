@@ -8,6 +8,7 @@ Status (2026-12-13):
 - **Smithery**: the site is now part of Arcade and the MCP proxy is shut down; no clear listing path.
 - **PulseMCP**: submissions paused (since 2026-09-03); it asks for the Official Registry instead.
 - **mcp.so**: paid $69 one-time; skipped by product decision.
+- **mcp.directory**: submitted 2026-12-16 (free), pending review.
 - **GitHub PRs**: awesome-mcp-servers PR #22759 opened 2026-12-12; the Glama score (4/5.0) was
   posted in reply to the badge check on 2026-12-13.
 
@@ -75,6 +76,7 @@ project, disclose the relationship and do not mass-post.
 - [x] awesome-mcp-servers: PR https://github.com/punkpeye/awesome-mcp-servers/pull/22759
 - [ ] PulseMCP: paused; wait for reopening (Official Registry is the substitute)
 - [ ] mcp.so: $69 paid; skipped
+- [x] mcp.directory: submitted 2026-12-16 (free), pending review
 - [ ] `awesome-mcp-servers` PR (Multimedia/Video)
 - [ ] Official `modelcontextprotocol/servers` PR (only if it meets their scope)
 - [ ] Record submission date and listing URL in this file
