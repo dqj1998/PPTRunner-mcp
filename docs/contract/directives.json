@@ -41,7 +41,8 @@
     {
       "name": "focus",
       "value": "target",
-      "example": "[focus: chart_1 | glow]"
+      "close": "/focus",
+      "example": "[focus: chart_1 | glow]…[/focus]"
     },
     {
       "name": "reveal",

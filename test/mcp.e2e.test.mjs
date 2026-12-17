@@ -25,6 +25,7 @@ test("the published MCP server exposes four tools and completes a render end to 
     const instructions = client.getInstructions() ?? "";
     assert.match(instructions, /\[say:/, "the directive guide ships with the server instructions");
     assert.match(instructions, /\[pause:/);
+    assert.match(instructions, /\[\/focus\]/, "the guide documents the optional focus closing marker");
     assert.match(instructions, /extract_ppt_script/);
 
     const tools = await client.listTools();

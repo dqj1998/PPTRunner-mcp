@@ -533,7 +533,7 @@ components:
                 description: "`none` | `text` | `duration` | `rate` | `language` | `target` | `effect`"
               close:
                 type: string
-                description: Closing tag for wrapping directives (`[emph]…[/emph]`).
+                description: "Closing tag for wrapping or optionally paired directives (`[emph]…[/emph]`, `[focus: …]…[/focus]`)."
               example:
                 type: string
                 examples: ["[focus: chart_1 | glow]"]

@@ -24,6 +24,7 @@ import {
 } from "./bridge.js";
 import {
   CATALOG_SCHEMA_VERSION,
+  GUIDE_CLOSES,
   GUIDE_FOCUS_EFFECTS,
   GUIDE_HIDE_EFFECTS,
   GUIDE_REVEAL_EFFECTS,
@@ -72,6 +73,9 @@ function catalogNotes(catalog: DirectiveCatalog | undefined): string {
   compare("this engine", engineTransitions, GUIDE_TRANSITIONS);
   const tags = names(catalog.tags?.map((tag) => tag.name));
   if (tags.length) compare("this engine", tags, GUIDE_TAGS);
+  const closingTag = (close: string) => `[${close.startsWith("/") ? close : `/${close}`}]`;
+  const engineCloses = names(catalog.tags?.filter((tag) => tag.close).map((tag) => closingTag(tag.close ?? "")));
+  if (tags.length) compare("this engine", engineCloses, GUIDE_CLOSES.map(closingTag));
   if (!notes.length && catalog.schema_version && catalog.schema_version !== CATALOG_SCHEMA_VERSION) {
     return `\nEngine directive catalog schema ${catalog.schema_version}; this package was generated from ${CATALOG_SCHEMA_VERSION}.`;
   }
