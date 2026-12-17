@@ -18,6 +18,9 @@ export const GUIDE_HIDE_EFFECTS: readonly string[] = ["fade_out","fly_out","zoom
 
 export const GUIDE_TRANSITIONS: readonly string[] = ["none","fade_cross","dip","push","cover","uncover","wipe","split","iris","zoom_in","zoom_out","morph"];
 
+/** Closing tags the engine accepts for optional pairs (`[emph]...[/emph]`, `[focus: ...]...[/focus]`). */
+export const GUIDE_CLOSES: readonly string[] = ["/emph","/focus"];
+
 export const GUIDE_LIMITS = {
   pause_ms: [0, 5000],
   speed: [0.6, 1.5],
@@ -38,9 +41,10 @@ This list is generated from the engine's own tables (story-md.md §3, schema 1.0
   [break]                                             force a new paragraph
   [next]                                              advance PowerPoint's native click sequence
 
-  [focus: <target>]                                   camera move onto one element
+  [focus: <target>]                                   camera move onto one element; optional paired [/focus] holds it across sentences
   [focus: <target> | <effect>]                        effect: zoom | pulse | glow | spotlight | callout | rows (default: zoom)
   [focus: table_1 | row2]                             per-row focus; row1 is usually the header
+  [focus: <target>] … [/focus]                        optional closing marker: holds the focus until the word before [/focus]
   [reveal: <target> | <effect>]                       entrance: appear | fade | fly_in | float_up | wipe | zoom | grow | bounce
                                                       emphasis: pulse | glow | shake_soft | color_flash
   [reveal: <target> | fly_in left]                    direction (fly_in | wipe): left | right | up | down
@@ -56,7 +60,9 @@ unresolved name degrades to a plain camera overview without failing the render, 
 silently. Do not guess "id" either - call extract_ppt_script first.
 
 Rules: a directive must be its own token (whitespace or punctuation around it), on one line, no nesting
-except [emph]. Unknown tag names and out-of-range values fail the whole render. If a render fails with
-STORY003 or STORY007, delete that one directive and retry once, then say which one was rejected.
+except [emph]. Optional [focus]...[/focus] pairs may span sentences and nested pairs close innermost first.
+Unknown tag names and out-of-range values fail the whole render. An unmatched or valued [/focus] is
+STORY007; an unclosed [focus] keeps its default scope (next directive or sentence end). If a render fails
+with STORY003 or STORY007, delete that one directive and retry once, then say which one was rejected.
 Directives you write are kept as-is - the engine only adds the focus/reveal/transition it finds missing -
 and a completed render lists "Warnings:" when a target or value had to be adjusted.`;

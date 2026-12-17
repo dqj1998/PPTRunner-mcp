@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import {
   CATALOG_SCHEMA_VERSION,
   DIRECTIVE_GUIDE,
+  GUIDE_CLOSES,
   GUIDE_FOCUS_EFFECTS,
   GUIDE_HIDE_EFFECTS,
   GUIDE_REVEAL_EFFECTS,
@@ -32,10 +33,15 @@ test("the generated guide names every tag, effect and transition in the fixture"
     [...GUIDE_HIDE_EFFECTS],
     fixture.element_effects.filter((effect) => effect.role === "exit").map((effect) => effect.name),
   );
+  assert.deepEqual(
+    [...GUIDE_CLOSES],
+    fixture.tags.filter((tag) => tag.close).map((tag) => tag.close),
+  );
 
   for (const tag of fixture.tags) {
     assert.ok(DIRECTIVE_GUIDE.includes(`[${tag.name}`), `guide is missing [${tag.name}]`);
   }
+  assert.ok(DIRECTIVE_GUIDE.includes("[/focus]"), "guide is missing the optional focus closing marker");
   for (const effect of [...GUIDE_FOCUS_EFFECTS, ...GUIDE_REVEAL_EFFECTS, ...GUIDE_HIDE_EFFECTS, ...GUIDE_TRANSITIONS]) {
     assert.ok(DIRECTIVE_GUIDE.includes(effect), `guide is missing ${effect}`);
   }
@@ -79,6 +85,18 @@ test("the engine-vs-guide note names both drift directions", async () => {
   assert.match(note, /also accepts shout/, note);
   assert.match(note, /does not accept .*callout/, note);
   assert.match(note, /does not accept .*morph/, note);
+
+  const older = {
+    ...fixture,
+    tags: fixture.tags.map((tag) => {
+      if (tag.name !== "focus") return tag;
+      const { close, ...withoutClose } = tag;
+      return withoutClose;
+    }),
+  };
+  const olderNote = catalogNotes(older);
+  assert.match(olderNote, /does not accept \[\/focus\]/, "an older engine without the paired marker is reported");
+  assert.doesNotMatch(olderNote, /\[focus\] -/, olderNote);
 
   const future = { ...fixture, schema_version: "9.9" };
   assert.match(catalogNotes(future), /schema 9\.9/, "a newer catalog shape is reported");

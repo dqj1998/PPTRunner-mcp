@@ -120,7 +120,7 @@ reading this file.
 | `[lang: en]` | switch language mid-sentence (zh \| ja \| en) |
 | `[break]` | force a new paragraph |
 | `[next]` | advance PowerPoint's native click sequence |
-| `[focus: chart_1 \| glow]` | camera move onto one element |
+| `[focus: <target>]…[/focus]` | camera move onto one element; optional paired [/focus] holds it across sentences |
 | `[reveal: chart_1 \| fade]` | element entrance |
 | `[hide: chart_1 \| fade_out]` | element exit |
 | `[transition: push left 800ms]` | how the slide enters; at most one per slide, ignored on slide 1 |
@@ -129,6 +129,10 @@ reading this file.
 | `[hide: <target> \| <effect>]` | Exit: fade_out, fly_out, zoom_out. |
 | `[transition: <effect> <param>? <duration>?]` | Page entry; effects: none, fade_cross, dip, push, cover, uncover, wipe, split, iris, zoom_in, zoom_out, morph. |
 <!-- directives:end -->
+
+`[focus: <target>]` may optionally be closed with `[/focus]` to hold the camera move and highlight across
+several sentences, ending on the last word before the closing tag. An unmatched or valued `[/focus]` fails
+with `STORY007`; an unclosed `[focus]` keeps the default scope (the next directive or the end of the sentence).
 
 Targets are the `id` or `alias` values from `extract_ppt_script`. An id (`shape_2`, `table_1`, `pic_1`) always
 works; an alias (`el_table1`) is the name the engine itself writes. Copy them instead of inventing them: an

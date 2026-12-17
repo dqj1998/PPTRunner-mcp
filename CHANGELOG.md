@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Synced `docs/contract/directives.json` with the desktop app's catalog: `[focus: …]` now accepts an optional
+  `[/focus]` closing marker to hold the camera move and highlight across longer narration. The generated guide
+  and README describe the paired form, and the engine-vs-guide note reports an older app that does not accept
+  `[/focus]` instead of letting the agent write a directive that fails the render.
+
 ## [0.1.5] - 2026-12-13
 
 ### Added

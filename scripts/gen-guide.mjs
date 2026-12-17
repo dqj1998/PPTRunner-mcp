@@ -38,7 +38,7 @@ const DESCRIPTIONS = {
   lang: () => "switch language mid-sentence (zh | ja | en)",
   break: () => "force a new paragraph",
   next: () => "advance PowerPoint's native click sequence",
-  focus: () => "camera move onto one element",
+  focus: () => "camera move onto one element; optional paired [/focus] holds it across sentences",
   reveal: () => "element entrance",
   hide: () => "element exit",
   transition: () => "how the slide enters; at most one per slide, ignored on slide 1",
@@ -58,11 +58,15 @@ const revealEffects = [...entrance, ...emphasis];
 const directional = catalog.element_effects.filter((effect) => effect.role !== "exit" && effect.direction).map((e) => e.name);
 const directionalExits = catalog.element_effects.filter((effect) => effect.role === "exit" && effect.direction).map((e) => e.name);
 const transitions = catalog.transitions.map((transition) => transition.name);
+const closes = catalog.tags
+  .filter((tag) => tag.close)
+  .map((tag) => (tag.close.startsWith("/") ? tag.close : `/${tag.close}`));
 
 /** Human label for a tag: the fixture example, or the opening/closing pair for a wrapping directive. */
 function labelOf(tag) {
   if (!tag.close) return tag.example;
   const close = tag.close.startsWith("/") ? tag.close : `/${tag.close}`;
+  if (tag.value === "target") return `[${tag.name}: <${tag.value}>]…[${close}]`;
   return `[${tag.name}]... [${close}]`.replace("]... [", "]...[");
 }
 
@@ -81,6 +85,7 @@ function buildGuide() {
     line("[focus: <target>]", DESCRIPTIONS.focus(catalog)),
     line("[focus: <target> | <effect>]", `effect: ${catalog.focus_effects.join(" | ")} (default: zoom)`),
     line("[focus: table_1 | row2]", "per-row focus; row1 is usually the header"),
+    line("[focus: <target>] … [/focus]", "optional closing marker: holds the focus until the word before [/focus]"),
     line("[reveal: <target> | <effect>]", `entrance: ${entrance.join(" | ")}`),
     line("", `emphasis: ${emphasis.join(" | ")}`),
     line(`[reveal: <target> | ${directional[0]} left]`, `direction (${directional.join(" | ")}): left | right | up | down`),
@@ -96,8 +101,10 @@ function buildGuide() {
     'silently. Do not guess "id" either - call extract_ppt_script first.',
     "",
     "Rules: a directive must be its own token (whitespace or punctuation around it), on one line, no nesting",
-    "except [emph]. Unknown tag names and out-of-range values fail the whole render. If a render fails with",
-    "STORY003 or STORY007, delete that one directive and retry once, then say which one was rejected.",
+    "except [emph]. Optional [focus]...[/focus] pairs may span sentences and nested pairs close innermost first.",
+    "Unknown tag names and out-of-range values fail the whole render. An unmatched or valued [/focus] is",
+    "STORY007; an unclosed [focus] keeps its default scope (next directive or sentence end). If a render fails",
+    "with STORY003 or STORY007, delete that one directive and retry once, then say which one was rejected.",
     "Directives you write are kept as-is - the engine only adds the focus/reveal/transition it finds missing -",
     'and a completed render lists "Warnings:" when a target or value had to be adjusted.',
   ].join("\n");
@@ -128,6 +135,9 @@ export const GUIDE_REVEAL_EFFECTS: readonly string[] = ${JSON.stringify(revealEf
 export const GUIDE_HIDE_EFFECTS: readonly string[] = ${JSON.stringify(exits)};
 
 export const GUIDE_TRANSITIONS: readonly string[] = ${JSON.stringify(transitions)};
+
+/** Closing tags the engine accepts for optional pairs (\`[emph]...[/emph]\`, \`[focus: ...]...[/focus]\`). */
+export const GUIDE_CLOSES: readonly string[] = ${JSON.stringify(closes)};
 
 export const GUIDE_LIMITS = {
   pause_ms: [${catalog.limits.pause_ms.join(", ")}],
