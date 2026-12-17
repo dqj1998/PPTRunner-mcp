@@ -9,7 +9,10 @@ npm run lint:openapi
 npm test
 ```
 
-Node 20 or newer. Tests are `.mjs` and import the built `dist/*.js`; `npm test` builds first.
+Node 20 or newer; `.nvmrc` pins 22 for local development (`nvm use`), while CI covers 20 and 22 and
+the release job runs 24. Newer Redocly CLI needs Node 20+, so `npm run lint:openapi` fails on an older
+local Node even when the contract is valid. Tests are `.mjs` and import the built `dist/*.js`;
+`npm test` builds first.
 `docs/contract/fake-desktop.mjs` is the in-memory engine used by the tests — it must stay in sync
 with `docs/contract/openapi.yaml`.
 
