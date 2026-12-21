@@ -1,6 +1,10 @@
 # Listing and promotion copy (P5)
 
-Status (2026-12-13):
+Status (2026-12-21): README first screen and entry copy updated per the 2026-12-19 P3 audit (M5):
+hard keywords `.pptx`, `MP4`, `narrated`, `local`, `offline`, `Kokoro`, `TTS`, `no cloud upload`.
+Glama backend fields (meta description/tagline) and category record still need a manual update.
+
+Listing status:
 - **Official MCP Registry**: published `io.github.dqj1998/pptrunner-mcp` 0.1.5 via GitHub OIDC.
 - **Glama**: approved 2026-12-12. Listing: https://glama.ai/mcp/servers/dqj1998/PPTRunner-mcp
   (README badge/backlink added to the project). Evaluated 2026-12-12 23:00: TDQS 4/5.0 across
@@ -21,18 +25,25 @@ Use exactly these in directory descriptions and the README first screen:
 - `privacy-first presentation video`
 - `zero python ffmpeg setup`
 
-## Short description (≤ 160 chars)
+## Short description / meta description (≤ 160 chars)
 
-> Turn PowerPoint decks into narrated MP4 videos locally from Claude, Cursor or any MCP client.
-> Offline, private, no Python/FFmpeg setup.
+> Render PowerPoint (.pptx) decks to narrated MP4 locally via MCP: offline Kokoro TTS, no cloud upload, no cloud account, no Python/FFmpeg setup.
+
+## Tagline (≤ 160 chars)
+
+> Turn .pptx decks into narrated MP4s from your AI agent — local Kokoro TTS, offline, no cloud upload.
 
 ## Long description
 
 > PPTRunner MCP is a local bridge to the PPTRunner desktop app. Give your agent a `.pptx`; it
-> extracts the script, picks an installed Kokoro voice, renders on your machine and returns the MP4
-> path. No upload, no cloud, no API keys for rendering. Four tools: list voices, extract script,
-> render video, check status. One render at a time, up to eight queued; cancellation follows the MCP
-> protocol. macOS and Windows are supported; Linux is best-effort.
+> extracts the script, picks an installed Kokoro voice (local TTS), renders on your machine and
+> returns the MP4 path. No cloud upload, no cloud account, no API keys for rendering. Four tools:
+> list voices, extract script, render video, check status. One render at a time, up to eight queued;
+> cancellation follows the MCP protocol. The desktop app is required (macOS 14+ on Apple Silicon,
+> Windows 10 19045+ or Windows 11); Linux is best-effort. Free exports include a watermark; Pro
+> Annual $69/year and Lifetime $199 one-time are purchased on the official website (prices follow
+> the live site). Paid licenses are offered only outside mainland China (overseas, Hong Kong,
+> Macao and Taiwan).
 
 ## Directory blurbs
 
@@ -40,8 +51,10 @@ Use exactly these in directory descriptions and the README first screen:
 |---|---|---|
 | Smithery | display name | PPTRunner — local PPTX to narrated MP4 |
 | Smithery | tags | video, powerpoint, offline, tts, productivity |
-| Glama | category | Multimedia / Video |
-| PulseMCP | one-liner | Render PowerPoint decks to narrated MP4 locally from any MCP client. |
+| Glama | meta description | Render PowerPoint (.pptx) decks to narrated MP4 locally via MCP: offline Kokoro TTS, no cloud upload, no cloud account, no Python/FFmpeg setup. |
+| Glama | tagline | Turn .pptx decks into narrated MP4s from your AI agent — local Kokoro TTS, offline, no cloud upload. |
+| Glama | category (observed on page) | Multimedia Processing / Text-to-Speech / Workplace & Productivity (GUIDE §6 records `Multimedia / Video`; update GUIDE to match the live listing, do not change the site) |
+| PulseMCP | one-liner | Render PowerPoint (.pptx) decks to narrated MP4 locally via MCP: offline Kokoro TTS, no cloud upload. |
 | mcp.so | category | Productivity / Video |
 
 `smithery.yaml` and `glama.json` are in the repository root. Smithery starts the server with

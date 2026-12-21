@@ -1,11 +1,17 @@
 # PPTRunner MCP
 
-Turn a PowerPoint deck into a narrated MP4 from your AI agent — **locally, offline, no cloud**.
+Turn .pptx decks into narrated MP4s from your AI agent — **local Kokoro TTS, offline, no cloud upload**.
+
+Render PowerPoint (.pptx) decks to narrated MP4 locally via MCP: offline Kokoro TTS, no cloud upload, no cloud account, no Python/FFmpeg setup.
 
 `@pptrunner/mcp` is a thin MCP (Model Context Protocol) bridge. It discovers the PPTRunner desktop
 app on the same machine, starts it when needed, forwards the four tools over loopback HTTP, and
 copies the finished video back to the path you asked for. Rendering, narration, effects and
-licensing stay inside the closed-source PPTRunner engine.
+licensing stay inside the closed-source PPTRunner engine. The desktop app is required: it provides
+the local Kokoro TTS narration, effects and licensed export pipeline (free exports include a
+watermark; Pro Annual $69/year and Lifetime $199 one-time are purchased on the official website;
+prices follow the live site). Paid licenses are offered only outside mainland China (overseas,
+Hong Kong, Macao and Taiwan).
 
 ![PPT Runner MCP demo](docs/assets/demo.gif)
 
@@ -159,7 +165,7 @@ PPTRunner desktop app → pptr-pipeline → LibreOffice / Chromium / ffmpeg / Ko
 ## Security and privacy
 
 - Loopback only (`127.0.0.1`), random port, 64-hex bearer token in a `0600` session file.
-- No telemetry, no upload, no account.
+- No telemetry, no cloud upload, no account.
 - Deck text, notes and generated audio never leave the machine.
 - See [`SECURITY.md`](SECURITY.md) for the threat model and reporting.
 
@@ -175,7 +181,7 @@ PPTRunner desktop app → pptr-pipeline → LibreOffice / Chromium / ffmpeg / Ko
 
 ## Limitations
 
-- Requires the PPTRunner desktop app (macOS 14+ / Windows 10 22H2+); Linux is best-effort.
+- Requires the PPTRunner desktop app (macOS 14+ on Apple Silicon, Windows 10 19045+ or Windows 11); Linux is best-effort.
 - One render at a time, queue of eight; jobs live in the app process and disappear on restart.
 - Effects are faithful to the deck and the app's generation stage. A deck with no native animation
   still gets camera moves/transitions from PPTRunner, but the bridge does not invent effects.
