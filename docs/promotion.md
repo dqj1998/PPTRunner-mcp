@@ -1,8 +1,11 @@
 # Listing and promotion copy (P5)
 
-Status (2026-12-21): README first screen and entry copy updated per the 2026-12-19 P3 audit (M5):
+Status (2026-12-23): README first screen and entry copy updated per the 2026-12-19 P3 audit (M5):
 hard keywords `.pptx`, `MP4`, `narrated`, `local`, `offline`, `Kokoro`, `TTS`, `no cloud upload`.
-Glama backend fields (meta description/tagline) and category record still need a manual update.
+User lexicon (1.3.1 backup/incremental import) added to README and the long description.
+Glama repo sync picked up the README tagline/body, but the Glama backend meta description
+(`Render PowerPoint decks to narrated MP4 videos locally through four MCP tools.`) and category
+record still need a manual update from a signed-in Glama maintainer session (2026-12-23 check).
 
 Listing status:
 - **Official MCP Registry**: published `io.github.dqj1998/pptrunner-mcp` 0.1.5 via GitHub OIDC.
@@ -43,7 +46,10 @@ Use exactly these in directory descriptions and the README first screen:
 > Windows 10 19045+ or Windows 11); Linux is best-effort. Free exports include a watermark; Pro
 > Annual $69/year and Lifetime $199 one-time are purchased on the official website (prices follow
 > the live site). Paid licenses are offered only outside mainland China (overseas, Hong Kong,
-> Macao and Taiwan).
+> Macao and Taiwan). The desktop app also has a user pronunciation lexicon (teach names and terms
+> once; narration, subtitles, drafts and translations apply `[say: ...]` automatically); 1.3.1
+> (macOS, released 2026-12-21) adds backup to file and incremental import, keeping existing
+> entries, up to 5,000 entries, local file only — no cloud sync. Windows Store update is rolling out.
 
 ## Directory blurbs
 

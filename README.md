@@ -115,6 +115,17 @@ inside slide text or speaker notes.
 A completed render ends with a `Warnings:` block when the engine had to degrade something, for example a
 `[focus]` target that did not exist. The render still succeeds; the warning names the slide and the code.
 
+## User lexicon (desktop app 1.3.1)
+
+The PPTRunner desktop app includes a **user pronunciation lexicon** (Settings → User lexicon): add,
+edit or delete terms and their readings so names, acronyms and multilingual terms are spoken
+correctly. Narration, subtitles, AI drafts and translations apply `[say: reading]` automatically,
+and a manual `[say: ...]` entry is learned into the lexicon. Version 1.3.1 (macOS, released
+2026-12-21) adds **Backup to file** and **Import from file**: imports merge incrementally (existing
+entries are kept, a same-term entry takes the imported reading, re-importing is idempotent, up to
+5,000 entries) and sync into open projects. The lexicon is a local file — no cloud sync. Windows
+Microsoft Store update is rolling out; check the Store listing for availability.
+
 ## Directives
 
 `script_overrides` takes plain narration, but each slide string may also carry the inline directives the
